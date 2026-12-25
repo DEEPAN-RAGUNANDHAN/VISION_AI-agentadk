@@ -41,7 +41,7 @@ flowchart LR
 | `zenthra/agent.py` | The agent: its instructions and its list of tools |
 | `zenthra/tools.py` | All 32 tools |
 | `zenthra/memory/storage.py` | Saves memories, tasks and preferences in a local SQLite file |
-| `zenthra/vision_control.py` | An earlier version of the screen loop. The agent does not use it |
+| `zenthra/vision_control.py` | A second version of the screen loop. The agent does not use it |
 
 ## Run it
 
