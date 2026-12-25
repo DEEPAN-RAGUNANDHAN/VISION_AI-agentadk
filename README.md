@@ -1,158 +1,86 @@
-Here is a **clean, professional `README.md`** for **ZENTHRA** that you can directly copy-paste into your GitHub repository.
+# Zenthra
 
----
+**An AI assistant that remembers what you tell it, looks at your screen, and clicks and types to get a task done.**
 
-# 🐼 ZENTHRA
+Zenthra (called "Zentra" inside the code) is built with Google's [Agent Development Kit](https://github.com/google/adk-python) and Gemini. You type a request in plain words. The agent picks from 32 tools: some answer you directly, and some take over the mouse and keyboard on your own Windows PC.
 
-**AI-Powered Visual Anonymization System (Blur & Panda Masking)**
+[Try a small sample in the browser](https://deepan-ragunandhan.deepan-portfolio.workers.dev/#p2). It runs on a pretend desktop with simple rules in place of Gemini.
 
-ZENTHRA is an intelligent computer vision project designed to **protect privacy in images and videos** by automatically anonymizing sensitive visual information such as human faces. It uses **AI-based detection** and applies either **blur anonymization** or a **panda mask overlay** for ethical and visually consistent privacy protection.
+## What it can do
 
----
+| Area | Examples |
+|---|---|
+| Memory | Remembers your name, work, allergies, likes and birthday, sorted by type and importance |
+| Tasks | Adds tasks with a due date, lists them and marks them done |
+| Notes | Creates, reads, lists and adds to text files |
+| Web | Searches with DuckDuckGo, looks up the weather, tells the time, does sums |
+| Email | Reads recent Gmail messages, counts unread ones and sends email |
+| Computer control | Clicks, types, scrolls, presses keys, opens apps and websites, takes screenshots |
+| Screen-guided tasks | Works through a task one step at a time by looking at the screen |
 
-## 📌 Problem Statement
+## How a screen-guided task works
 
-With the rise of surveillance systems, public datasets, and AI-driven video analytics, personal privacy is at risk. Raw images and videos often expose identities without consent. Manual anonymization is inefficient, error-prone, and not scalable.
-
-**ZENTHRA solves this by providing an automated, real-time visual anonymization pipeline.**
-
----
-
-## 🎯 Key Features
-
-* ✅ Automatic face / sensitive region detection
-* 🎭 Dual anonymization modes:
-
-  * **Gaussian Blur**
-  * **Panda Mask Overlay**
-* 🎥 Works on both **images and videos**
-* ⚡ Real-time or near real-time processing
-* 🧠 Ethical AI & privacy-first design
-* 🔧 Modular and extensible architecture
-
----
-
-## 🧠 How It Works (Workflow)
-
-1. Input image or video frame
-2. Preprocessing (resize, normalization)
-3. Face / object detection using CV or deep learning
-4. Anonymization applied:
-
-   * Blur OR Panda mask
-5. Processed output is rendered and saved/displayed
-
----
-
-## 🏗 System Architecture
-
-```
-Input (Image / Video)
-        ↓
-Preprocessing
-        ↓
-Face / Object Detection (CNN / CV)
-        ↓
-Anonymization Engine
-   ├── Blur
-   └── Panda Mask
-        ↓
-Output Renderer
+```mermaid
+flowchart LR
+  A[Your request] --> B[Take a screenshot]
+  B --> C[Gemini picks one next action]
+  C --> D[Click, type, scroll, press a key or wait]
+  D --> E{Done?}
+  E -- No --> B
+  E -- Yes --> F[Report back]
 ```
 
----
+- Gemini replies with one action at a time as JSON, for example a click with its screen position.
+- A task stops when Gemini says it is done, when a step fails, or after 10 steps.
+- Screenshots are sent at most once every 5 seconds.
 
-## 🛠 Tech Stack
+## Files
 
-* **Python**
-* **OpenCV**
-* **NumPy**
-* **Deep Learning (CNN-based detection)**
-* Optional:
+| File | What it does |
+|---|---|
+| `zenthra/agent.py` | The agent: its instructions and its list of tools |
+| `zenthra/tools.py` | All 32 tools |
+| `zenthra/memory/storage.py` | Saves memories, tasks and preferences in a local SQLite file |
+| `zenthra/vision_control.py` | An earlier version of the screen loop. The agent does not use it |
 
-  * MediaPipe
-  * Haar Cascade
-  * DNN Face Detectors
+## Run it
 
----
+You need Windows, Python 3.11 or newer and a [Gemini API key](https://aistudio.google.com/apikey).
 
-## 🎭 Anonymization Techniques
+1. Install the libraries:
 
-### 🔹 Blur Anonymization
+   ```powershell
+   pip install google-adk google-generativeai duckduckgo-search google-auth-oauthlib google-api-python-client pyautogui pygetwindow pillow
+   ```
 
-* Uses Gaussian blur
-* Preserves scene context while hiding identity
-* Suitable for professional and legal datasets
+2. Put your key in `zenthra/.env` on your own computer. Never commit a real key.
 
-### 🔹 Panda Mask Anonymization
+3. Start it from the main folder of this repository. The first line lets Python find `tools.py`:
 
-* Overlays a panda face on detected faces
-* Scaled and aligned to facial landmarks
-* Visually friendly and ideal for demos & public content
+   ```powershell
+   $env:PYTHONPATH = "zenthra"
+   adk web
+   ```
 
----
+4. Open the address it prints and choose `zenthra`.
 
-## 📦 Applications
+Email is optional. It needs a Google Cloud OAuth file named `credentials.json` in the main folder, and it asks you to sign in the first time.
 
-* 🛡 CCTV and surveillance privacy protection
-* 📊 Dataset anonymization for ML research
-* 📱 Social media privacy filters
-* 🎓 Academic and ethical AI projects
-* 🌐 Public video sharing platforms
+## Before you run it
 
----
+- **It really controls your computer.** Close anything private or important first. To stop it, push the mouse into a corner of the screen.
+- **It is told to ask before risky actions, but nothing in the code enforces that.** Watch it while it works.
+- **Screenshots go to Google.** Screen-guided tasks send a picture of your whole screen to Gemini.
+- **Your data stays in local files.** Memories, notes, chats and sign-in files are listed in `.gitignore` so they are not uploaded by accident.
 
-## ✅ Advantages
+## Known limits
 
-* Fully automated
-* Real-time capable
-* Privacy compliant
-* Visually consistent results
-* Easy to integrate into existing pipelines
+- The code names older Gemini models. `gemini-1.5-flash`, used for reading the screen in `tools.py`, is no longer in Google's model list, so replace it with a [current model](https://ai.google.dev/gemini-api/docs/models) first. Google now sends `gemini-2.5-flash`, used in `agent.py`, to a newer model.
+- The YouTube shortcut clicks fixed screen positions, so it can miss on other screen sizes.
+- It works on Windows only, because apps and websites are opened with the Windows `start` command.
 
----
+## Author
 
-## ⚠️ Limitations
+Deepan Ragunandhan: [portfolio](https://deepan-ragunandhan.deepan-portfolio.workers.dev) and [GitHub](https://github.com/DEEPAN-RAGUNANDHAN)
 
-* Detection accuracy affects anonymization quality
-* Performance may drop under:
-
-  * Poor lighting
-  * Extreme angles
-  * Occlusions
-* Panda mask alignment may fail for extreme poses
-
----
-
-## 🔮 Future Enhancements
-
-* Multiple mask styles (emoji, avatar, cartoon)
-* Edge-device optimization (Raspberry Pi, Jetson)
-* Mobile app integration
-* Advanced identity obfuscation (GAN-based)
-
----
-
-## 📄 Documentation
-
-📘 Full project documentation available as a PDF:
-**ZENTHRA – Intelligent Visual Anonymization System**
-
----
-
-## 👨‍💻 Author
-
-**Deepan R (DEEPAN-RAGUNANDHAN)**
-AI | Computer Vision | Embedded & ML Systems
-📧 [shoot2deepan@gmail.com](mailto:shoot2deepan@gmail.com)
-🔗 GitHub: [https://github.com/DEEPAN-RAGUNANDHAN](https://github.com/DEEPAN-RAGUNANDHAN)
-
----
-
-## 📜 License
-
-This project is intended for **educational, research, and ethical AI use**.
-Commercial usage should ensure compliance with privacy regulations.
-
----
-
+Made for learning and research.

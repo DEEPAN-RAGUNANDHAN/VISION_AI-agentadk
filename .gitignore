@@ -1,0 +1,13 @@
+# personal data Zenthra creates while running
+zentra_memory.db
+zentra_notes/
+.adk/
+screenshot_*.png
+
+# sign-in files
+credentials.json
+token.pickle
+
+# Python
+__pycache__/
+*.pyc
